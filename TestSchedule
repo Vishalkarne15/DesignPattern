@@ -1,0 +1,816 @@
+package com.sbi.rlms.scheduler.config;
+
+import java.util.Properties;
+
+import javax.sql.DataSource;
+
+import org.quartz.JobDetail;
+import org.quartz.Trigger;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.ApplicationContext;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.scheduling.quartz.SchedulerFactoryBean;
+import org.springframework.scheduling.quartz.SpringBeanJobFactory;
+
+import com.sbi.rlms.scheduler.listeners.RlmsSchedulerJobListener;
+import com.sbi.rlms.scheduler.listeners.RlmsSchedulerListener;
+import com.sbi.rlms.scheduler.listeners.RlmsSchedulerTriggerListener;
+
+import lombok.Getter;
+import lombok.Setter;
+
+@Configuration
+@Getter
+@Setter
+public class RlmsSchedulerConfig {
+
+	@Autowired
+	private ApplicationContext applicationContext;
+
+	@Value("${org.quartz.threadPool.threadCount}")
+	private String quartzThreadCount;
+
+	@Autowired
+	@Qualifier("pmayCLAPGetStatusQuartzTrigger")
+	Trigger pmayCLAPGetStatusQuartzTrigger;
+
+	@Autowired
+	@Qualifier("pmayCLAPGetStatusQuartzJobDetail")
+	JobDetail pmayCLAPGetStatusQuartzJobDetail;
+
+	@Autowired
+	@Qualifier("vvmSendPFDtlsQuartzJobTrigger")
+	Trigger vvmSendPFDtlsQuartzJobTrigger;
+
+	@Autowired
+	@Qualifier("vvmSendPFDtlsQuartzJobDetail")
+	JobDetail vvmSendPFDtlsQuartzJobDetail;
+
+	@Autowired
+	@Qualifier("dwhDtlsQuartzJobTrigger")
+	Trigger dwhDtlsQuartzJobTrigger;
+
+	@Autowired
+	@Qualifier("dwhDtlsQuartzJobDetail")
+	JobDetail dwhDtlsQuartzJobDetail;
+
+	@Autowired
+	@Qualifier("cppcFileReadQuartzJobDetail")
+	JobDetail cppcFileReadQuartzJobDetail;
+
+	@Autowired
+	@Qualifier("cppcFileReadQuartzJobTrigger")
+	Trigger cppcFileReadQuartzJobTrigger;
+	
+	@Autowired
+	@Qualifier("cppcFileWriteQuartzJobDetail")
+	JobDetail cppcFileWriteQuartzJobDetail;
+
+	@Autowired
+	@Qualifier("cppcFileWriteQuartzJobTrigger")
+	Trigger cppcFileWriteQuartzJobTrigger;	
+	
+	@Autowired
+	@Qualifier("neslBglTransferQuartzTrigger")
+	Trigger neslBglTransferQuartzTrigger;
+
+	@Autowired
+	@Qualifier("neslBglTransferQuartzJobDetail")
+	JobDetail neslBglTransferQuartzJobDetail;
+
+	@Autowired
+	@Qualifier("emailSendJobQuartzTrigger")
+	Trigger emailSendJobQuartzTrigger;
+
+	@Autowired
+	@Qualifier("emailSendJobQuartzJobDetail")
+	JobDetail emailSendJobQuartzJobDetail;
+
+	@Autowired
+	@Qualifier("rtxcApplDeclineQuartzJobDetail")
+	JobDetail rtxcApplDeclineQuartzJobDetail;
+
+	@Autowired
+	@Qualifier("rtxcApplDeclineQuartzTrigger")
+	Trigger rtxcApplDeclineQuartzTrigger;
+	
+	@Autowired
+	@Qualifier("xpSendCRMDetailBatchQuatzJobTrigger")
+	Trigger xpSendCRMDetailBatchQuatzJobTrigger;
+
+	@Autowired
+	@Qualifier("xpSendCRMDetailBatchQuatzJobDetail")
+	JobDetail xpSendCRMDetailBatchQuatzJobDetail;
+	
+	/*
+	@Autowired
+	@Qualifier("pushRlmsDataToVLMPortalQuatzJobTrigger")
+	Trigger pushRlmsDataToVLMPortalQuatzJobTrigger;
+	
+	@Autowired
+	@Qualifier("pushRlmsDataToVLMPortalQuartzJobDetail")
+	JobDetail pushRlmsDataToVLMPortalQuartzJobDetail;
+	
+	
+	@Autowired
+	@Qualifier("pushRlmsDataToVLMFileUploadStatusQuartzJobTrigger")
+	Trigger pushRlmsDataToVLMFileUploadStatusQuartzJobTrigger;
+	*/	
+	@Autowired
+	@Qualifier("pendingApplQuartzJobDetail")
+	JobDetail pendingApplQuartzJobDetail;
+	
+	@Autowired
+	@Qualifier("pendingApplQuartzRehbuControlSelfTrigger")
+	Trigger pendingApplQuartzRehbuControlSelfTrigger;
+	
+	@Autowired
+	@Qualifier("pendingApplQuartzRehbuControlEscalation1Trigger")
+	Trigger pendingApplQuartzRehbuControlEscalation1Trigger;
+	
+	@Autowired
+	@Qualifier("pendingApplQuartzRehbuControlEscalation2Trigger")
+	Trigger pendingApplQuartzRehbuControlEscalation2Trigger;
+	
+	@Autowired
+	@Qualifier("pendingApplQuartzRehbuControlEscalation3Trigger")
+	Trigger pendingApplQuartzRehbuControlEscalation3Trigger;
+	
+
+	@Autowired
+	@Qualifier("pendingApplQuartzRehbuControlBranchOrCPCTrigger")
+	Trigger pendingApplQuartzRehbuControlBranchOrCPCTrigger;
+	
+	@Autowired
+	@Qualifier("pendingApplQuartzRehbuControlBorrowerTrigger")
+	Trigger pendingApplQuartzRehbuControlBorrowerTrigger;
+	
+	/*
+	@Autowired
+	@Qualifier("pushRlmsDataToVLMFileUploadStatusQuartzJobDetail")
+	JobDetail pushRlmsDataToVLMFileUploadStatusQuartzJobDetail;
+	
+	@Autowired
+	@Qualifier("pushToVLMRetrieveErrorFileQuartzJobTrigger")
+	Trigger pushToVLMRetrieveErrorFileQuartzJobTrigger;
+
+	@Autowired
+	@Qualifier("pushToVLMRetrieveErrorFileQuartzJobDetail")
+	JobDetail pushToVLMRetrieveErrorFileQuartzJobDetail;
+	*/
+	
+	@Autowired
+	@Qualifier("dwnldAndDumpSfgPfIdFileQuartzJobDetail")
+	JobDetail dwnldAndDumpSfgPfIdFileQuartzJobDetail;
+	
+	@Autowired
+	@Qualifier("dwnldAndDumpSfgPfIdFileQuatzJobTrigger")
+	Trigger dwnldAndDumpSfgPfIdFileQuatzJobTrigger;
+	
+	@Autowired
+	@Qualifier("alMonitoringTATQuartzJobDetail")
+	JobDetail alMonitoringTATQuartzJobDetail;
+	
+	@Autowired
+	@Qualifier("alMonitoringTATQuatzJobTrigger")
+	Trigger alMonitoringTATQuatzJobTrigger;
+	
+	
+	@Autowired
+	@Qualifier("lendingRatesUpdationQuartzJobDetail")
+	JobDetail lendingRatesUpdationQuartzJobDetail;
+	
+	@Autowired
+	@Qualifier("lendingRatesUpdationQuartzJobTrigger")
+	Trigger lendingRatesUpdationQuartzJobTrigger;
+
+	@Autowired
+	@Qualifier("uploadEdmsFilesQuartzJobDetail")
+	JobDetail uploadEdmsFilesQuartzJobDetail;
+	
+	@Autowired
+	@Qualifier("uploadEdmsFilesQuartzJobTrigger")
+	Trigger uploadEdmsFilesQuartzJobTrigger;
+	
+	@Autowired
+	@Qualifier("reversFeedRetriggerQuartzJobDetail")
+	JobDetail reversFeedRetriggerQuartzJobDetail;
+	
+	@Autowired
+	@Qualifier("reversFeedRetriggerQuartzJobTrigger")
+	Trigger reversFeedRetriggerQuartzJobTrigger;
+	
+	@Autowired
+	@Qualifier("fetchGoldRateQuartzJobTrigger") 
+	Trigger fetchGoldRateQuartzJobTrigger;
+	 
+	@Autowired
+	@Qualifier("fetchGoldRateQuartzRetiggerJobTrigger")
+	Trigger fetchGoldRateQuartzRetiggerJobTrigger;
+	
+	@Autowired
+	@Qualifier("fetchGoldRateMailJobTrigger")
+	Trigger fetchGoldRateMailJobTrigger;
+	
+	@Autowired
+	@Qualifier("fetchGoldRateJob")
+	JobDetail fetchGoldRateJob;
+	
+	@Autowired
+	@Qualifier("fetchGoldRateRetriggerJob")
+	JobDetail fetchGoldRateRetriggerJob;
+	
+	@Autowired
+	@Qualifier("fetchGoldRateMailJob")
+	JobDetail fetchGoldRateMailJob;
+
+	@Autowired
+	@Qualifier("pmvlpReverseFeedQuartzJobDetail")
+	JobDetail pmvlpReverseFeedQuartzJobDetail;
+	
+	/*
+	 * @Autowired
+	 * 
+	 * @Qualifier("reverseFeedPMVLPQuartzJobTrigger") Trigger
+	 * reverseFeedPMVLPQuartzJobTrigger;
+	 */
+
+	@Autowired
+	@Qualifier("pmvlpPreverseFeedQuartzJobTrigger")
+	Trigger pmvlpPreverseFeedQuartzJobTrigger;
+	
+	@Autowired
+	@Qualifier("sixMonthSanctionValidityELQuartzJobDetail")
+	JobDetail sixMonthSanctionValidityELQuartzJobDetail;
+	
+	@Autowired
+	@Qualifier("sixMonthSanctionValidityELQuartzJobTrigger")
+	Trigger sixMonthSanctionValidityELQuartzJobTrigger;
+	
+	@Autowired
+	@Qualifier("reverseFeedPMVLPTrancheQuartzJobDetail")
+	JobDetail reverseFeedPMVLPTrancheQuartzJobDetail;
+	
+	@Autowired
+	@Qualifier("reverseFeedPMVLPTrancheQuartzJobTrigger")
+	Trigger reverseFeedPMVLPTrancheQuartzJobTrigger;
+	
+	
+	@Autowired
+	@Qualifier("neslEdmsBatchQuatzJobTrigger")
+	Trigger neslEdmsBatchQuatzJobTrigger;
+
+	@Autowired
+	@Qualifier("neslEdmsBatchQuatzJobDetail")
+	JobDetail neslEdmsBatchQuatzJobDetail;
+	
+	
+	@Bean
+	public SchedulerFactoryBean rlmsQuatzSchedulerFactoryBean(DataSource quartzDataSource) {
+		SchedulerFactoryBean schedulerFactory = new SchedulerFactoryBean();
+		schedulerFactory.setJobFactory(springBeanJobFactory());
+
+		schedulerFactory.setTriggers(pmayCLAPGetStatusQuartzTrigger, vvmSendPFDtlsQuartzJobTrigger,
+				dwhDtlsQuartzJobTrigger, cppcFileReadQuartzJobTrigger, cppcFileWriteQuartzJobTrigger, neslBglTransferQuartzTrigger, emailSendJobQuartzTrigger,
+				rtxcApplDeclineQuartzTrigger,xpSendCRMDetailBatchQuatzJobTrigger,
+				pendingApplQuartzRehbuControlSelfTrigger, pendingApplQuartzRehbuControlEscalation1Trigger,
+				pendingApplQuartzRehbuControlEscalation2Trigger, pendingApplQuartzRehbuControlEscalation3Trigger,
+				pendingApplQuartzRehbuControlBranchOrCPCTrigger,
+				pendingApplQuartzRehbuControlBorrowerTrigger,
+				//pushRlmsDataToVLMPortalQuatzJobTrigger
+				//,pushRlmsDataToVLMFileUploadStatusQuartzJobTrigger,pushToVLMRetrieveErrorFileQuartzJobTrigger
+				dwnldAndDumpSfgPfIdFileQuatzJobTrigger,
+				alMonitoringTATQuatzJobTrigger,
+				lendingRatesUpdationQuartzJobTrigger,
+				reversFeedRetriggerQuartzJobTrigger,
+				uploadEdmsFilesQuartzJobTrigger,
+				fetchGoldRateQuartzJobTrigger,fetchGoldRateQuartzRetiggerJobTrigger,fetchGoldRateMailJobTrigger,
+				uploadEdmsFilesQuartzJobTrigger,
+				pmvlpPreverseFeedQuartzJobTrigger,
+
+				sixMonthSanctionValidityELQuartzJobTrigger, reverseFeedPMVLPTrancheQuartzJobTrigger,neslEdmsBatchQuatzJobTrigger);
+
+
+
+		
+		schedulerFactory.setJobDetails(pmayCLAPGetStatusQuartzJobDetail, vvmSendPFDtlsQuartzJobDetail,
+				dwhDtlsQuartzJobDetail, cppcFileReadQuartzJobDetail, cppcFileWriteQuartzJobDetail, neslBglTransferQuartzJobDetail, emailSendJobQuartzJobDetail,
+				rtxcApplDeclineQuartzJobDetail,xpSendCRMDetailBatchQuatzJobDetail
+				,pendingApplQuartzJobDetail
+				//,pushRlmsDataToVLMPortalQuartzJobDetail
+				//,pushRlmsDataToVLMFileUploadStatusQuartzJobDetail,pushToVLMRetrieveErrorFileQuartzJobDetail
+				,dwnldAndDumpSfgPfIdFileQuartzJobDetail
+				,alMonitoringTATQuartzJobDetail,lendingRatesUpdationQuartzJobDetail,uploadEdmsFilesQuartzJobDetail
+				,reversFeedRetriggerQuartzJobDetail
+				,fetchGoldRateJob,fetchGoldRateRetriggerJob,fetchGoldRateMailJob
+				,reversFeedRetriggerQuartzJobDetail 
+				,pmvlpReverseFeedQuartzJobDetail
+
+				,sixMonthSanctionValidityELQuartzJobDetail, reverseFeedPMVLPTrancheQuartzJobDetail,neslEdmsBatchQuatzJobDetail);
+
+
+		schedulerFactory.setGlobalJobListeners(new RlmsSchedulerJobListener());
+		schedulerFactory.setSchedulerListeners(new RlmsSchedulerListener());
+		schedulerFactory.setGlobalTriggerListeners(new RlmsSchedulerTriggerListener());
+		Properties quartzProperties = new Properties();
+		quartzProperties.put("org.quartz.threadPool.threadCount", quartzThreadCount);
+		schedulerFactory.setQuartzProperties(quartzProperties);
+		schedulerFactory.setDataSource(quartzDataSource);
+
+		return schedulerFactory;
+	}
+
+	@Bean
+	public SpringBeanJobFactory springBeanJobFactory() {
+		AutoWiringSpringBeanJobFactory jobFactory = new AutoWiringSpringBeanJobFactory();
+		jobFactory.setApplicationContext(applicationContext);
+		return jobFactory;
+	}
+
+}
+
+
+package com.sbi.rlms.scheduler.config;
+
+import java.util.concurrent.LinkedBlockingQueue;
+import java.util.concurrent.ThreadPoolExecutor;
+import java.util.concurrent.TimeUnit;
+
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+
+@Configuration
+public class EdmsExecutorConfig {
+	
+	@Value("${upload.edms.files.trigger.coreMinThread}")
+	private Integer CORE_MIN_THREAD;
+	@Value("${upload.edms.files.trigger.coreMaxThread}")
+	private Integer CORE_MAX_THREAD;
+	@Value("${upload.edms.files.trigger.blockingQueue}")
+	private Integer BLOCKING_QUEUE;
+	
+	
+	@Value("${revers.feed.retrigger.coreMinThread}")
+	private Integer REV_FEED_CORE_MIN_THREAD;
+	@Value("${revers.feed.retrigger.coreMaxThread}")
+	private Integer REV_FEED_CORE_MAX_THREAD;
+	@Value("${revers.feed.retrigger.blockingQueue}")
+	private Integer REV_FEED_BLOCKING_QUEUE;
+	
+	@Bean("edmsUsersExecutorService")
+	public ThreadPoolExecutor edmsUsersExecutorService() {
+		return new ThreadPoolExecutor(CORE_MIN_THREAD, CORE_MAX_THREAD, 60, TimeUnit.SECONDS, 
+				new LinkedBlockingQueue<>(BLOCKING_QUEUE),new ThreadPoolExecutor.CallerRunsPolicy());
+	}
+	
+	@Bean("reversFeedExecutorService")
+	public ThreadPoolExecutor reversFeedExecutorService() {
+		return new ThreadPoolExecutor(REV_FEED_CORE_MIN_THREAD, REV_FEED_CORE_MAX_THREAD, 60, TimeUnit.SECONDS, 
+				new LinkedBlockingQueue<>(REV_FEED_BLOCKING_QUEUE),new ThreadPoolExecutor.CallerRunsPolicy());
+	}
+	
+	@Value("${six.months.validity.el.coreMinThread}")
+	private Integer SIX_MONTHS_CORE_MIN_THREAD;
+	@Value("${six.months.validity.el.coreMaxThread}")
+	private Integer SIX_MONTHS_CORE_MAX_THREAD;
+	@Value("${six.months.validity.el.blockingQueue}")
+	private Integer SIX_MONTHS_BLOCKING_QUEUE;
+	
+	@Bean("sixMonthRejectionExecutorService")
+	public ThreadPoolExecutor sixMonthRejectionExecutorService() {
+		return new ThreadPoolExecutor(SIX_MONTHS_CORE_MIN_THREAD, SIX_MONTHS_CORE_MAX_THREAD, 60, TimeUnit.SECONDS, 
+				new LinkedBlockingQueue<>(SIX_MONTHS_BLOCKING_QUEUE),new ThreadPoolExecutor.CallerRunsPolicy());
+	}
+	
+}
+
+package com.sbi.rlms.scheduler.config.batch;
+
+import org.springframework.batch.core.Job;
+import org.springframework.batch.core.Step;
+import org.springframework.batch.core.configuration.annotation.JobBuilderFactory;
+import org.springframework.batch.core.configuration.annotation.StepBuilderFactory;
+import org.springframework.batch.core.launch.support.RunIdIncrementer;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+
+import com.sbi.rlms.scheduler.constants.RlmsSchedulerConstants;
+import com.sbi.rlms.scheduler.tasklet.ReversFeedRetriggerBatchTasklet;
+
+@Configuration
+public class ReversFeedRetriggerBatchConfig {
+	
+	@Autowired
+	JobBuilderFactory jobBuilderFactory;
+	
+	@Autowired
+	private StepBuilderFactory stepBuilderFactory;
+	
+	@Bean
+	public Job reversFeedRetriggerBatchJob() {
+		return jobBuilderFactory.get(RlmsSchedulerConstants.REVERS_FEED_RETRIGGER)
+				.incrementer(new RunIdIncrementer())
+				.start(reversFeedRetriggerBatchStep())
+				.build();
+		}
+	
+	@Bean
+	public Step reversFeedRetriggerBatchStep() {
+		return stepBuilderFactory.get("reversFeedRetriggerBatchStep")
+				.tasklet(reversFeedRetriggerBatchTasklet()).build();
+	}
+	
+	@Bean
+	public ReversFeedRetriggerBatchTasklet reversFeedRetriggerBatchTasklet() {
+		return new  ReversFeedRetriggerBatchTasklet();
+	}
+
+}
+
+
+package com.sbi.rlms.scheduler.config.trigger;
+
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.TimeUnit;
+
+import javax.annotation.PreDestroy;
+
+import org.quartz.CronTrigger;
+import org.quartz.JobDetail;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.scheduling.quartz.CronTriggerFactoryBean;
+import org.springframework.scheduling.quartz.JobDetailFactoryBean;
+
+import com.sbi.rlms.scheduler.jobs.ReversFeedRetriggerQuartzJob;
+
+import lombok.Getter;
+import lombok.Setter;
+import lombok.extern.slf4j.Slf4j;
+
+@Configuration
+@Getter
+@Setter
+@Slf4j
+public class ReversFeedRetriggerTriggerConfig {
+
+	@Value("${revers.feed.retrigger.trigger.time}")
+	private String reversFeedRetriggerTriggerTime;
+	
+	@Value("${revers.feed.retrigger.trigger.repeat-interval-mins}")
+	private Long reversFeedRetriggerRepeatInterval;
+	
+	@Autowired
+	private ExecutorService reversFeedExecutorService;
+	
+	@Bean
+	public JobDetailFactoryBean reversFeedRetriggerQuartzJobDetail() {
+		JobDetailFactoryBean jobDetailFactory = new JobDetailFactoryBean();
+		jobDetailFactory.setJobClass(ReversFeedRetriggerQuartzJob.class);
+		jobDetailFactory.setDescription("reversFeedRetriggerQuartzJob");
+		jobDetailFactory.setDurability(true);
+		return jobDetailFactory;
+	}
+	
+	
+	@Bean
+	public CronTriggerFactoryBean reversFeedRetriggerQuartzJobTrigger(@Autowired @Qualifier("reversFeedRetriggerQuartzJobDetail") JobDetail job) {
+		CronTriggerFactoryBean cronTriggerFactoryBean = new CronTriggerFactoryBean();
+		cronTriggerFactoryBean.setJobDetail(job);
+		cronTriggerFactoryBean.setCronExpression(reversFeedRetriggerTriggerTime);
+		cronTriggerFactoryBean.setName("reversFeedRetriggerQuartzJob");
+		cronTriggerFactoryBean.setMisfireInstruction(CronTrigger.MISFIRE_INSTRUCTION_FIRE_ONCE_NOW);
+		return cronTriggerFactoryBean;
+	}
+	
+	@PreDestroy
+	public void shutDown() {
+		reversFeedExecutorService.shutdown();
+		try {
+			reversFeedExecutorService.awaitTermination(30, TimeUnit.SECONDS);
+		} catch (InterruptedException e) {
+			e.printStackTrace();
+		}
+		log.info("Reverse feed retrigger Executor Service Shuting Down");
+	}
+	
+	
+}
+
+
+package com.sbi.rlms.scheduler.jobs;
+
+import java.util.Date;
+
+import org.quartz.DisallowConcurrentExecution;
+import org.quartz.JobExecutionContext;
+import org.quartz.JobExecutionException;
+import org.springframework.batch.core.Job;
+import org.springframework.batch.core.JobParametersBuilder;
+import org.springframework.batch.core.JobParametersInvalidException;
+import org.springframework.batch.core.launch.JobLauncher;
+import org.springframework.batch.core.repository.JobExecutionAlreadyRunningException;
+import org.springframework.batch.core.repository.JobInstanceAlreadyCompleteException;
+import org.springframework.batch.core.repository.JobRestartException;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.scheduling.quartz.QuartzJobBean;
+
+import com.sbi.rlms.scheduler.exceptions.BatchSchedulerRunTimeException;
+@DisallowConcurrentExecution
+public class ReversFeedRetriggerQuartzJob  extends QuartzJobBean{
+	
+	@Autowired
+	JobLauncher batchJobLauncher;
+	
+	@Autowired
+	Job reversFeedRetriggerBatchJob;
+
+	@Override
+	protected void executeInternal(JobExecutionContext arg0) throws JobExecutionException {
+		// TODO Auto-generated method stub
+		try {
+			JobParametersBuilder jobParametersBuilder = new JobParametersBuilder();
+			jobParametersBuilder.addLong("dateTimeInMilliSeconds", new Date().getTime());
+			batchJobLauncher.run(reversFeedRetriggerBatchJob, jobParametersBuilder.toJobParameters());
+		} catch (JobExecutionAlreadyRunningException | JobRestartException | JobInstanceAlreadyCompleteException
+				| JobParametersInvalidException e) {
+			throw new BatchSchedulerRunTimeException(e.getLocalizedMessage());
+		}
+	}
+
+}
+
+
+ package com.sbi.rlms.scheduler.tasklet;
+
+import java.time.LocalTime;
+import java.util.Date;
+
+import org.quartz.Scheduler;
+import org.springframework.batch.core.BatchStatus;
+import org.springframework.batch.core.ExitStatus;
+import org.springframework.batch.core.JobExecution;
+import org.springframework.batch.core.StepContribution;
+import org.springframework.batch.core.StepExecution;
+import org.springframework.batch.core.scope.context.ChunkContext;
+import org.springframework.batch.core.step.tasklet.Tasklet;
+import org.springframework.batch.repeat.RepeatStatus;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
+
+import com.sbi.rlms.scheduler.service.ReversFeedRetriggerService;
+
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
+public class ReversFeedRetriggerBatchTasklet  implements Tasklet {
+
+	
+	@Autowired
+	private ReversFeedRetriggerService reversFeedRetriggerServiceImpl;
+	
+
+	@Value("${revers.feed.retrigger.trigger.start.time}")
+	private String startTime;
+	
+	@Value("${revers.feed.retrigger.trigger.end.time}")
+	private String endTime;
+	
+	@Value("${revers.feed.retrigger.trigger.repeat-interval-mins}")
+	private Long reversFeedRetriggerRepeatInterval;
+
+	@Value("${revers.feed.retrigger.trigger.mail.time}")
+	private String mailTime;
+	
+	
+	@Override
+	public RepeatStatus execute(StepContribution contribution, ChunkContext context) throws Exception {
+		
+		
+		LocalTime now = LocalTime.now();
+		log.info("now >>>>>>>> ::"+now);
+	
+		//reversFeedRetriggerServiceImpl.markLastFiveHrsPendingRecordsToFailure();
+		log.info("***\t Start of ReversFeedRetriggerBatchTasklet -> execute method \t***");
+		reversFeedRetriggerServiceImpl.reversFeedRetrigger();
+		log.info("***\t End of ReversFeedRetriggerBatchTasklet -> execute method \t***");
+				
+		if(now.getHour()==Integer.parseInt(mailTime.split("~")[0]) && now.getMinute()>=Integer.parseInt(mailTime.split("~")[1])) {
+			log.info("Mail triggering should go here");
+			reversFeedRetriggerServiceImpl.triggerMailOfFailureTxn();
+		}
+		
+		return RepeatStatus.FINISHED;
+	}
+	
+}
+
+
+package com.sbi.rlms.scheduler.service.impl;
+
+import java.sql.SQLException;
+import java.text.SimpleDateFormat;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.Calendar;
+import java.util.Date;
+import java.util.HashMap;
+import java.util.List;
+import java.util.concurrent.ThreadPoolExecutor;
+import javax.mail.internet.AddressException;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
+
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.sbi.rlms.scheduler.constants.RlmsSchedulerConstants;
+import com.sbi.rlms.scheduler.data.entity.ReverseFeedReqRespInfoDtlTrn;
+import com.sbi.rlms.scheduler.data.repository.ReverseFeedEdmsFilesStoreProcRespository;
+import com.sbi.rlms.scheduler.data.repository.ReverseFeedReqRespInfoDtlTrnRepository;
+import com.sbi.rlms.scheduler.dto.RLMSApplicationStatusInfoUpdateDTO;
+import com.sbi.rlms.scheduler.dto.RLMSReversefeedStatusInfoProducerDTO;
+import com.sbi.rlms.scheduler.dto.ReverseFeedReqRespInfoDTO;
+import com.sbi.rlms.scheduler.dto.RlmsEmail;
+import com.sbi.rlms.scheduler.dto.RlmsEmailAttachment;
+import com.sbi.rlms.scheduler.dto.RlmsEmailRecipient;
+import com.sbi.rlms.scheduler.dto.TemplateParameters;
+import com.sbi.rlms.scheduler.enumeration.RlmsEmailRecipientTypeEnum;
+import com.sbi.rlms.scheduler.kafka.producer.RLMSApplicationStausInfoProducer;
+import com.sbi.rlms.scheduler.service.EmailBuilderService;
+import com.sbi.rlms.scheduler.service.EmailService;
+import com.sbi.rlms.scheduler.service.ReversFeedRetriggerService;
+
+import lombok.extern.slf4j.Slf4j;
+
+@Service("reversFeedRetriggerServiceImpl")
+@Slf4j
+public class ReversFeedRetriggerServiceImpl implements ReversFeedRetriggerService {
+
+	@Autowired
+	private ReverseFeedReqRespInfoDtlTrnRepository reverseFeedReqRespInfoDtlTrnRepository;
+	
+//	@Autowired
+//	private ReverseFeedFailureCodesRepository reverseFeedFailureCodesRepository;
+	
+	@Value("${revers.feed.retrigger.emailTemplateId}")
+	private Long  emailTemplateId;
+	
+	@Value("${revers.feed.retrigger.trigger.time}")
+	private String reversFeedRetriggerTriggerTime;
+	
+	@Value("${revers.feed.retrigger.trigger.repeat-interval-mins}")
+	private Long  reversFeedRetriggerTriggerRepeatIntervalMins;
+	
+	@Value("${revers.feed.retrigger.applId}")
+	private Long  applId;
+	
+	@Autowired
+	private EmailBuilderService emailBuilderService;
+	
+	@Autowired
+	private RLMSApplicationStausInfoProducer rLMSApplicationStausInfoProducer;
+	
+	@Autowired
+	private EmailService emailService;
+	
+	@Autowired
+	private ReverseFeedEdmsFilesStoreProcRespository ReverseFeedEdmsFilesStoreProcRespositoryImpl;
+	
+	@Autowired
+	@Qualifier("reversFeedExecutorService")
+	private ThreadPoolExecutor reversFeedExecutorService;
+	
+	
+	@Override
+	@Transactional(propagation = Propagation.REQUIRES_NEW, isolation = Isolation.READ_COMMITTED)
+	public void reversFeedRetrigger() {
+		while(true) {
+			try {
+				int capSize = reversFeedExecutorService.getQueue().remainingCapacity();
+				if(capSize>0) {
+					Thread.sleep(5000L);
+					List<ReverseFeedReqRespInfoDtlTrn> lstOfApplToPushKafka = fetchAndMarkRecords(capSize);
+					if(lstOfApplToPushKafka.isEmpty()) {
+						break;
+					}
+					processBatch(lstOfApplToPushKafka);
+				}
+			} catch (InterruptedException | SQLException e) {
+				log.error("Exception "+e);
+			}
+		}
+				
+	}
+	
+	
+	public void processBatch(List<ReverseFeedReqRespInfoDtlTrn> lstOfApplToPushKafka) {
+		lstOfApplToPushKafka.forEach(lstOfApplToPushKafkaObj ->{
+			reversFeedExecutorService.submit(()->processRecord(lstOfApplToPushKafkaObj));
+		});
+	}
+	
+	public void processRecord(ReverseFeedReqRespInfoDtlTrn lstOfApplToPushKafkaObj) {
+		try {
+			RLMSReversefeedStatusInfoProducerDTO rlmsReversefeedStatusInfoUpdateDTO  = new RLMSReversefeedStatusInfoProducerDTO();
+			rlmsReversefeedStatusInfoUpdateDTO.setRlmsReqId(lstOfApplToPushKafkaObj.getReqId());
+			ReverseFeedReqRespInfoDtlTrn reverseFeedReqRespInfoDtlTrn = reverseFeedReqRespInfoDtlTrnRepository.findByReqId(lstOfApplToPushKafkaObj.getReqId());
+			RLMSApplicationStatusInfoUpdateDTO rlmsApplicationStatusInfoUpdateDTO = new ObjectMapper().readValue(reverseFeedReqRespInfoDtlTrn.getReqJson(), RLMSApplicationStatusInfoUpdateDTO.class);
+			rlmsReversefeedStatusInfoUpdateDTO.setRlmsApplicationStatusInfoUpdateDTO(rlmsApplicationStatusInfoUpdateDTO);
+			rLMSApplicationStausInfoProducer.publish(rlmsReversefeedStatusInfoUpdateDTO);
+		}catch(RuntimeException | JsonProcessingException e) {
+			log.error("Error while producing records ::"+e);
+		}
+		
+	}
+	
+	@Transactional
+	public List<ReverseFeedReqRespInfoDtlTrn> fetchAndMarkRecords(Integer sizeOfRecord) throws SQLException{
+		List<ReverseFeedReqRespInfoDtlTrn> firstTopRecords = ReverseFeedEdmsFilesStoreProcRespositoryImpl.fetchAndMarkRecordsProc(sizeOfRecord);
+		log.info("Number of failure records."+firstTopRecords.size());
+		return firstTopRecords;
+	}
+
+	@Override
+	public void triggerMailOfFailureTxn() {
+		
+		Calendar cal = Calendar.getInstance();
+		cal.setTime(new Date());
+		cal.set(Calendar.HOUR_OF_DAY, 0);
+		cal.set(Calendar.MINUTE, 0);
+		cal.set(Calendar.SECOND, 0);
+		cal.set(Calendar.MILLISECOND, 0);
+		
+		Date start = cal.getTime();
+		cal.add(Calendar.DAY_OF_MONTH, 1);
+		
+		Date end = cal.getTime();
+		//List<Object[]> results = reverseFeedReqRespInfoDtlTrnRepository.countDistinctByRaasLeadRefNo(start, end, RlmsSchedulerConstants.REVERSE_FEED_RESPONSE_STS_FAILURE);
+		
+		List<Object[]> results = reverseFeedReqRespInfoDtlTrnRepository.countFailureSummaryBySchemeGroup(RlmsSchedulerConstants.REVERSE_FEED_RESPONSE_STS_FAILURE);
+		List<ReverseFeedReqRespInfoDTO> reverseFeedReqRespInfoDTOLst = new ArrayList<ReverseFeedReqRespInfoDTO>();
+		for (Object[] row : results) {
+			ReverseFeedReqRespInfoDTO reverseFeedReqRespInfoDTO = new ReverseFeedReqRespInfoDTO();
+			reverseFeedReqRespInfoDTO.setSchmGrpId(((Number) row[0]).longValue());
+			reverseFeedReqRespInfoDTO.setSchmGrpName((String) row[1]);
+			reverseFeedReqRespInfoDTO.setRespStatus((String) row[2]);
+			reverseFeedReqRespInfoDTO.setCount(((Number) row[3]).longValue());
+			reverseFeedReqRespInfoDTO.setCreatedDate(((Date) row[4]));
+			reverseFeedReqRespInfoDTO.setSinceDate(new SimpleDateFormat("dd/MM/yyyy").format(reverseFeedReqRespInfoDTO.getCreatedDate()));
+			reverseFeedReqRespInfoDTOLst.add(reverseFeedReqRespInfoDTO);
+		}
+				
+		if(reverseFeedReqRespInfoDTOLst.size()>0) {
+			pushMailService(reverseFeedReqRespInfoDTOLst);
+		}
+	}
+	
+	public void pushMailService(List<ReverseFeedReqRespInfoDTO> reverseFeedReqRespInfoDTOLst) {
+		
+		TemplateParameters emailTemplateParameters = null;
+		List<RlmsEmailAttachment> rlmsEmailAttachment = new ArrayList<RlmsEmailAttachment>();
+		try {
+			
+			HashMap<String, String> mapKeyValues = new HashMap<>();
+			SimpleDateFormat dateFormatter = new SimpleDateFormat("dd/MM/yyyy");
+			mapKeyValues.put(RlmsSchedulerConstants.TODAY_DATE, dateFormatter.format(Calendar.getInstance().getTime()));
+			
+			LocalDateTime triggerlocalDateTime = LocalDateTime.now().plusHours(12);
+			log.info("The reversFeedRetriggerQuartzJobTrigger will trigger at " + triggerlocalDateTime);
+			
+			emailTemplateParameters = new TemplateParameters();
+			DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy hh:mm:ss a");
+			emailTemplateParameters.setNextTriggerTime(triggerlocalDateTime.format(formatter));
+			emailTemplateParameters.setTodayDate(new SimpleDateFormat("dd-MM-yyyy").format(new Date()));
+			emailTemplateParameters.setCurrentDate(new SimpleDateFormat("ddMMyyyy").format(new Date()));
+			emailTemplateParameters.setRevFeedReqRespInfoDTOLst(reverseFeedReqRespInfoDTOLst);
+			emailTemplateParameters.setMapKeyValues(mapKeyValues);
+			List<RlmsEmailRecipient> recipients = new ArrayList<>();
+			
+			RlmsEmail email = emailBuilderService.buildEmail(emailTemplateParameters, RlmsEmailRecipientTypeEnum.REV_FEED_RETRIGGER, recipients, rlmsEmailAttachment, emailTemplateId);
+			email.setApplId(applId);
+			log.info("RLMS Email TempId: " + emailService.publishEmail(email));
+			log.info("Mail Trigger Successfully.");
+		} catch (AddressException e) {
+			log.error(RlmsSchedulerConstants.ERROR_CODE_MAIL001+" "+RlmsSchedulerConstants.ERROR_MSG_MAIL001);
+			e.printStackTrace();
+			//throw new BatchSchedulerRunTimeException(RlmsSchedulerConstants.ERROR_CODE_HRMSSPS008,RlmsSchedulerConstants.ERROR_MSSG_HRMSSPS008+" "+ e.getMessage());
+		}
+	
+	}
+
+}
