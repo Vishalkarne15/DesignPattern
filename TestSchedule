@@ -814,3 +814,126 @@ public class ReversFeedRetriggerServiceImpl implements ReversFeedRetriggerServic
 	}
 
 }
+
+
+
+SELECT
+    SQL_ID,
+    PARSING_SCHEMA_NAME,
+    MODULE,
+    ACTION,
+    EXECUTIONS,
+    FIRST_LOAD_TIME,
+    LAST_ACTIVE_TIME,
+    SQL_TEXT
+FROM V$SQL
+WHERE UPPER(SQL_TEXT) LIKE '%FETCH_AND_MARK_RECORDS%'
+ORDER BY LAST_ACTIVE_TIME DESC;
+
+
+
+public void processBatch(
+        List<ReverseFeedReqRespInfoDtlTrn> records) {
+
+    List<Future<?>> futures = new ArrayList<>();
+
+    for (ReverseFeedReqRespInfoDtlTrn record : records) {
+        Future<?> future = reversFeedExecutorService.submit(
+            () -> processRecord(record)
+        );
+
+        futures.add(future);
+    }
+
+    for (Future<?> future : futures) {
+        try {
+            future.get();
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new RuntimeException(
+                "Interrupted while processing reverse feed records", e
+            );
+        } catch (ExecutionException e) {
+            throw new RuntimeException(
+                "Error processing reverse feed records", e.getCause()
+            );
+        }catch (RuntimeException | JsonProcessingException e) {
+			log.error("Error while producing reverse feed record", e);
+			throw new RuntimeException(e);
+		}
+    }
+}
+
+@Override
+public void reversFeedRetrigger() {
+
+    while (!Thread.currentThread().isInterrupted()) {
+
+        try {
+            int availableCapacity =
+                reversFeedExecutorService.getQueue().remainingCapacity();
+
+            if (availableCapacity <= 0) {
+                Thread.sleep(1000);
+                continue;
+            }
+
+            List<ReverseFeedReqRespInfoDtlTrn> records =
+                fetchAndMarkRecords(availableCapacity);
+
+            if (records.isEmpty()) {
+                break;
+            }
+
+            processBatch(records);
+
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            break;
+
+        } catch (SQLException e) {
+            log.error("Error fetching reverse feed records", e);
+            throw new RuntimeException(e);
+        }
+    }
+}
+
+@Service
+public class ReverseFeedRecordService {
+
+    @Autowired
+    private ReverseFeedEdmsFilesStoreProcRespository repository;
+
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    public List<ReverseFeedReqRespInfoDtlTrn> fetchAndMarkRecords(
+            Integer size) throws SQLException {
+
+        return repository.fetchAndMarkRecordsProc(size);
+    }
+}
+
+@PreDestroy
+public void shutDown() {
+
+    log.info("Shutting down reverse feed executor");
+
+    reversFeedExecutorService.shutdown();
+
+    try {
+        if (!reversFeedExecutorService.awaitTermination(
+                30, TimeUnit.SECONDS)) {
+
+            reversFeedExecutorService.shutdownNow();
+
+            reversFeedExecutorService.awaitTermination(
+                30, TimeUnit.SECONDS
+            );
+        }
+
+    } catch (InterruptedException e) {
+        reversFeedExecutorService.shutdownNow();
+        Thread.currentThread().interrupt();
+    }
+
+    log.info("Reverse feed executor shutdown completed");
+}
