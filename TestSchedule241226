@@ -148,6 +148,7 @@ public class ReversFeedRetriggerTriggerConfig {
 	private Long reversFeedRetriggerRepeatInterval;
 	
 	@Autowired
+	@Qualifier("reversFeedExecutorService")
 	private ExecutorService reversFeedExecutorService;
 	
 	@Bean
@@ -204,9 +205,9 @@ public class ReversFeedRetriggerTriggerConfig {
 
 	    log.info("Reverse feed executor shutdown completed");
 		
-	}
-	
+	}	
 }
+
 
  package com.sbi.rlms.scheduler.tasklet;
 
@@ -431,13 +432,13 @@ public class ReversFeedRetriggerServiceImpl implements ReversFeedRetriggerServic
 	        } catch (InterruptedException e) {
 	            Thread.currentThread().interrupt();
 	            log.error("Interrupted while processing reverse feed records", e);
-	            throw new RuntimeException("Interrupted while processing reverse feed records", e);
+	            //throw new RuntimeException("Interrupted while processing reverse feed records", e);
 	        } catch (ExecutionException e) {
 	        	log.error("Error processing reverse feed records", e);
-	            throw new RuntimeException("Error processing reverse feed records", e);
+	            //throw new RuntimeException("Error processing reverse feed records", e);
 	        }catch (RuntimeException e) {
 				log.error("Error while producing reverse feed record", e);
-				throw new RuntimeException(e);
+				//throw new RuntimeException(e);
 			}
 	    }
 		
@@ -449,11 +450,15 @@ public class ReversFeedRetriggerServiceImpl implements ReversFeedRetriggerServic
 			RLMSReversefeedStatusInfoProducerDTO rlmsReversefeedStatusInfoUpdateDTO  = new RLMSReversefeedStatusInfoProducerDTO();
 			rlmsReversefeedStatusInfoUpdateDTO.setRlmsReqId(lstOfApplToPushKafkaObj.getReqId());
 			ReverseFeedReqRespInfoDtlTrn reverseFeedReqRespInfoDtlTrn = reverseFeedReqRespInfoDtlTrnRepository.findByReqId(lstOfApplToPushKafkaObj.getReqId());
+			if(reverseFeedReqRespInfoDtlTrn==null) {
+				throw new IllegalStateException("Records not found for reqId :: "+lstOfApplToPushKafkaObj.getReqId());
+			}
 			RLMSApplicationStatusInfoUpdateDTO rlmsApplicationStatusInfoUpdateDTO = new ObjectMapper().readValue(reverseFeedReqRespInfoDtlTrn.getReqJson(), RLMSApplicationStatusInfoUpdateDTO.class);
 			rlmsReversefeedStatusInfoUpdateDTO.setRlmsApplicationStatusInfoUpdateDTO(rlmsApplicationStatusInfoUpdateDTO);
 			rLMSApplicationStausInfoProducer.publish(rlmsReversefeedStatusInfoUpdateDTO);
 		}catch(RuntimeException | JsonProcessingException e) {
-			log.error("Error while producing records ::"+e);
+			log.error("Reverse feed processing failed for reqId :: "+e);
+			throw new IllegalStateException("Reverse feed processing failed for reqId :: "+lstOfApplToPushKafkaObj.getReqId());
 		}
 		
 	}
@@ -531,7 +536,10 @@ public class ReversFeedRetriggerServiceImpl implements ReversFeedRetriggerServic
 			//throw new BatchSchedulerRunTimeException(RlmsSchedulerConstants.ERROR_CODE_HRMSSPS008,RlmsSchedulerConstants.ERROR_MSSG_HRMSSPS008+" "+ e.getMessage());
 		}
 	
-	}	
+	}
+
+
+	
 }
 
 package com.sbi.rlms.scheduler.service.impl;
