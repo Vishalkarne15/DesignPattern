@@ -1,9 +1,7 @@
 package com.sbi.rlms.scheduler.config;
 
 import java.util.Properties;
-
 import javax.sql.DataSource;
-
 import org.quartz.JobDetail;
 import org.quartz.Trigger;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -14,11 +12,9 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.scheduling.quartz.SchedulerFactoryBean;
 import org.springframework.scheduling.quartz.SpringBeanJobFactory;
-
 import com.sbi.rlms.scheduler.listeners.RlmsSchedulerJobListener;
 import com.sbi.rlms.scheduler.listeners.RlmsSchedulerListener;
 import com.sbi.rlms.scheduler.listeners.RlmsSchedulerTriggerListener;
-
 import lombok.Getter;
 import lombok.Setter;
 
@@ -26,30 +22,22 @@ import lombok.Setter;
 @Getter
 @Setter
 public class RlmsSchedulerConfig {
-
 	@Autowired
 	private ApplicationContext applicationContext;
-
 	@Value("${org.quartz.threadPool.threadCount}")
 	private String quartzThreadCount;
-
 	@Autowired
 	@Qualifier("reversFeedRetriggerQuartzJobDetail")
 	JobDetail reversFeedRetriggerQuartzJobDetail;
-
 	@Autowired
 	@Qualifier("reversFeedRetriggerQuartzJobTrigger")
 	Trigger reversFeedRetriggerQuartzJobTrigger;
-
-	
 	@Bean
 	public SchedulerFactoryBean rlmsQuatzSchedulerFactoryBean(DataSource quartzDataSource) {
 		SchedulerFactoryBean schedulerFactory = new SchedulerFactoryBean();
 		schedulerFactory.setJobFactory(springBeanJobFactory());
-		schedulerFactory.setTriggers(
-				reversFeedRetriggerQuartzJobTrigger);
-		schedulerFactory.setJobDetails(
-				reversFeedRetriggerQuartzJobDetail);
+		schedulerFactory.setTriggers(reversFeedRetriggerQuartzJobTrigger);
+		schedulerFactory.setJobDetails(reversFeedRetriggerQuartzJobDetail);
 		schedulerFactory.setGlobalJobListeners(new RlmsSchedulerJobListener());
 		schedulerFactory.setSchedulerListeners(new RlmsSchedulerListener());
 		schedulerFactory.setGlobalTriggerListeners(new RlmsSchedulerTriggerListener());
@@ -59,7 +47,6 @@ public class RlmsSchedulerConfig {
 		schedulerFactory.setDataSource(quartzDataSource);
 		return schedulerFactory;
 	}
-
 	@Bean
 	public SpringBeanJobFactory springBeanJobFactory() {
 		AutoWiringSpringBeanJobFactory jobFactory = new AutoWiringSpringBeanJobFactory();
@@ -69,7 +56,6 @@ public class RlmsSchedulerConfig {
 }
 
 package com.sbi.rlms.scheduler.config.batch;
-
 import org.springframework.batch.core.Job;
 import org.springframework.batch.core.Step;
 import org.springframework.batch.core.configuration.annotation.JobBuilderFactory;
@@ -78,19 +64,14 @@ import org.springframework.batch.core.launch.support.RunIdIncrementer;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-
 import com.sbi.rlms.scheduler.constants.RlmsSchedulerConstants;
 import com.sbi.rlms.scheduler.tasklet.ReversFeedRetriggerBatchTasklet;
-
 @Configuration
 public class ReversFeedRetriggerBatchConfig {
-	
 	@Autowired
 	JobBuilderFactory jobBuilderFactory;
-	
 	@Autowired
 	private StepBuilderFactory stepBuilderFactory;
-	
 	@Bean
 	public Job reversFeedRetriggerBatchJob() {
 		return jobBuilderFactory.get(RlmsSchedulerConstants.REVERS_FEED_RETRIGGER)
@@ -98,18 +79,15 @@ public class ReversFeedRetriggerBatchConfig {
 				.start(reversFeedRetriggerBatchStep())
 				.build();
 		}
-	
 	@Bean
 	public Step reversFeedRetriggerBatchStep() {
 		return stepBuilderFactory.get("reversFeedRetriggerBatchStep")
 				.tasklet(reversFeedRetriggerBatchTasklet()).build();
 	}
-	
 	@Bean
 	public ReversFeedRetriggerBatchTasklet reversFeedRetriggerBatchTasklet() {
 		return new  ReversFeedRetriggerBatchTasklet();
 	}
-
 }
 
 package com.sbi.rlms.scheduler.config.trigger;
@@ -140,17 +118,13 @@ import lombok.extern.slf4j.Slf4j;
 @Setter
 @Slf4j
 public class ReversFeedRetriggerTriggerConfig {
-
 	@Value("${revers.feed.retrigger.trigger.time}")
 	private String reversFeedRetriggerTriggerTime;
-	
 	@Value("${revers.feed.retrigger.trigger.repeat-interval-mins}")
 	private Long reversFeedRetriggerRepeatInterval;
-	
 	@Autowired
 	@Qualifier("reversFeedExecutorService")
 	private ExecutorService reversFeedExecutorService;
-	
 	@Bean
 	public JobDetailFactoryBean reversFeedRetriggerQuartzJobDetail() {
 		JobDetailFactoryBean jobDetailFactory = new JobDetailFactoryBean();
@@ -159,8 +133,6 @@ public class ReversFeedRetriggerTriggerConfig {
 		jobDetailFactory.setDurability(true);
 		return jobDetailFactory;
 	}
-	
-	
 	@Bean
 	public CronTriggerFactoryBean reversFeedRetriggerQuartzJobTrigger(@Autowired @Qualifier("reversFeedRetriggerQuartzJobDetail") JobDetail job) {
 		CronTriggerFactoryBean cronTriggerFactoryBean = new CronTriggerFactoryBean();
@@ -170,111 +142,61 @@ public class ReversFeedRetriggerTriggerConfig {
 		cronTriggerFactoryBean.setMisfireInstruction(CronTrigger.MISFIRE_INSTRUCTION_FIRE_ONCE_NOW);
 		return cronTriggerFactoryBean;
 	}
-	
 	@PreDestroy
 	public void shutDown() {
-		/*
+		log.info("Shutting down reverse feed executor");
 		reversFeedExecutorService.shutdown();
 		try {
-			reversFeedExecutorService.awaitTermination(30, TimeUnit.SECONDS);
-		} catch (InterruptedException e) {
-			e.printStackTrace();
-		}
-		log.info("Reverse feed retrigger Executor Service Shuting Down");
-		*/
-		
-	    log.info("Shutting down reverse feed executor");
-
-	    reversFeedExecutorService.shutdown();
-
-	    try {
-	        if (!reversFeedExecutorService.awaitTermination(
-	                30, TimeUnit.SECONDS)) {
-
+	        if (!reversFeedExecutorService.awaitTermination(30, TimeUnit.SECONDS)) {
 	            reversFeedExecutorService.shutdownNow();
-
-	            reversFeedExecutorService.awaitTermination(
-	                30, TimeUnit.SECONDS
-	            );
+	            reversFeedExecutorService.awaitTermination(30, TimeUnit.SECONDS);
 	        }
-
 	    } catch (InterruptedException e) {
 	        reversFeedExecutorService.shutdownNow();
 	        Thread.currentThread().interrupt();
 	    }
-
 	    log.info("Reverse feed executor shutdown completed");
-		
-	}	
-}
-
-
- package com.sbi.rlms.scheduler.tasklet;
-
-import java.time.LocalTime;
-import java.util.Date;
-
-import org.quartz.Scheduler;
-import org.springframework.batch.core.BatchStatus;
-import org.springframework.batch.core.ExitStatus;
-import org.springframework.batch.core.JobExecution;
-import org.springframework.batch.core.StepContribution;
-import org.springframework.batch.core.StepExecution;
-import org.springframework.batch.core.scope.context.ChunkContext;
-import org.springframework.batch.core.step.tasklet.Tasklet;
-import org.springframework.batch.repeat.RepeatStatus;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Value;
-
-import com.sbi.rlms.scheduler.service.ReversFeedRetriggerService;
-
-import lombok.extern.slf4j.Slf4j;
-
-@Slf4j
-public class ReversFeedRetriggerBatchTasklet  implements Tasklet {
-
-	
-	@Autowired
-	private ReversFeedRetriggerService reversFeedRetriggerServiceImpl;
-	
-
-	@Value("${revers.feed.retrigger.trigger.start.time}")
-	private String startTime;
-	
-	@Value("${revers.feed.retrigger.trigger.end.time}")
-	private String endTime;
-	
-	@Value("${revers.feed.retrigger.trigger.repeat-interval-mins}")
-	private Long reversFeedRetriggerRepeatInterval;
-
-	@Value("${revers.feed.retrigger.trigger.mail.time}")
-	private String mailTime;
-	
-	
-	@Override
-	public RepeatStatus execute(StepContribution contribution, ChunkContext context) throws Exception {
-		
-		
-		LocalTime now = LocalTime.now();
-		log.info("now >>>>>>>> ::"+now);
-		log.error("ReversFeedRetriggerBatchTasklet :: STARTS");
-		//reversFeedRetriggerServiceImpl.markLastFiveHrsPendingRecordsToFailure();
-		log.info("***\t Start of ReversFeedRetriggerBatchTasklet -> execute method \t***");
-		reversFeedRetriggerServiceImpl.reversFeedRetrigger();
-		log.info("***\t End of ReversFeedRetriggerBatchTasklet -> execute method \t***");
-				
-		if(now.getHour()==Integer.parseInt(mailTime.split("~")[0]) && now.getMinute()>=Integer.parseInt(mailTime.split("~")[1])) {
-			log.info("Mail triggering should go here");
-			reversFeedRetriggerServiceImpl.triggerMailOfFailureTxn();
-		}
-		log.error("ReversFeedRetriggerBatchTasklet :: END");
-		
-		return RepeatStatus.FINISHED;
 	}
-	
 }
-
-
+package com.sbi.rlms.scheduler.jobs;
+import java.util.Date;
+import org.quartz.DisallowConcurrentExecution;
+import org.quartz.JobExecutionContext;
+import org.quartz.JobExecutionException;
+import org.springframework.batch.core.Job;
+import org.springframework.batch.core.JobParametersBuilder;
+import org.springframework.batch.core.JobParametersInvalidException;
+import org.springframework.batch.core.launch.JobLauncher;
+import org.springframework.batch.core.repository.JobExecutionAlreadyRunningException;
+import org.springframework.batch.core.repository.JobInstanceAlreadyCompleteException;
+import org.springframework.batch.core.repository.JobRestartException;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.scheduling.quartz.QuartzJobBean;
+import com.sbi.rlms.scheduler.exceptions.BatchSchedulerRunTimeException;
+import lombok.extern.slf4j.Slf4j;
+@DisallowConcurrentExecution
+@Slf4j
+public class ReversFeedRetriggerQuartzJob  extends QuartzJobBean{
+	@Autowired
+	JobLauncher batchJobLauncher;
+	@Autowired
+	Job reversFeedRetriggerBatchJob;
+	@Override
+	protected void executeInternal(JobExecutionContext arg0) throws JobExecutionException {
+		// TODO Auto-generated method stub
+		try {
+			log.info("Start of :: executeInternal");
+			JobParametersBuilder jobParametersBuilder = new JobParametersBuilder();
+			jobParametersBuilder.addLong("dateTimeInMilliSeconds", new Date().getTime());
+			batchJobLauncher.run(reversFeedRetriggerBatchJob, jobParametersBuilder.toJobParameters());
+			log.info("End of :: executeInternal");
+		} catch (JobExecutionAlreadyRunningException | JobRestartException | JobInstanceAlreadyCompleteException
+				| JobParametersInvalidException e) {
+			log.info("Exception in executeInternal "+e);
+			throw new BatchSchedulerRunTimeException(e.getLocalizedMessage());
+		}
+	}
+}
 package com.sbi.rlms.scheduler.service.impl;
 
 import java.sql.SQLException;
@@ -327,63 +249,27 @@ public class ReversFeedRetriggerServiceImpl implements ReversFeedRetriggerServic
 
 	@Autowired
 	private ReverseFeedReqRespInfoDtlTrnRepository reverseFeedReqRespInfoDtlTrnRepository;
-	
-//	@Autowired
-//	private ReverseFeedFailureCodesRepository reverseFeedFailureCodesRepository;
-	
 	@Value("${revers.feed.retrigger.emailTemplateId}")
 	private Long  emailTemplateId;
-	
 	@Value("${revers.feed.retrigger.trigger.time}")
 	private String reversFeedRetriggerTriggerTime;
-	
 	@Value("${revers.feed.retrigger.trigger.repeat-interval-mins}")
 	private Long  reversFeedRetriggerTriggerRepeatIntervalMins;
-	
 	@Value("${revers.feed.retrigger.applId}")
 	private Long  applId;
-	
 	@Autowired
 	private EmailBuilderService emailBuilderService;
-	
 	@Autowired
 	private RLMSApplicationStausInfoProducer rLMSApplicationStausInfoProducer;
-	
 	@Autowired
 	private EmailService emailService;
-	
 	@Autowired
 	private ReverseFeedEdmsFilesStoreProcRespository ReverseFeedEdmsFilesStoreProcRespositoryImpl;
-	
 	@Autowired
 	private CallProcedureServiceImpl callProcedureServiceImpl;
-	
 	@Autowired
 	@Qualifier("reversFeedExecutorService")
 	private ThreadPoolExecutor reversFeedExecutorService;
-	
-	/*
-	@Override
-	@Transactional(propagation = Propagation.REQUIRES_NEW, isolation = Isolation.READ_COMMITTED)
-	public void reversFeedRetrigger() {
-		while(true) {
-			try {
-				int capSize = reversFeedExecutorService.getQueue().remainingCapacity();
-				if(capSize>0) {
-					Thread.sleep(5000L);
-					List<ReverseFeedReqRespInfoDtlTrn> lstOfApplToPushKafka = fetchAndMarkRecords(capSize);
-					if(lstOfApplToPushKafka.isEmpty()) {
-						break;
-					}
-					processBatch(lstOfApplToPushKafka);
-				}
-			} catch (InterruptedException | SQLException e) {
-				log.error("Exception "+e);
-			}
-		}
-				
-	}
-	*/
 	@Override
 	public void reversFeedRetrigger() {
 		while (!Thread.currentThread().isInterrupted()) {
@@ -408,41 +294,28 @@ public class ReversFeedRetriggerServiceImpl implements ReversFeedRetriggerServic
 	            throw new RuntimeException(e);
 	        }
 	    }
-				
 	}
 	
 	public void processBatch(List<ReverseFeedReqRespInfoDtlTrn> lstOfApplToPushKafka) {
-		/*
-		lstOfApplToPushKafka.forEach(lstOfApplToPushKafkaObj ->{
-			reversFeedExecutorService.submit(()->processRecord(lstOfApplToPushKafkaObj));
-		});
-		*/
 		List<Future<?>> futures = new ArrayList<>();
 	    for (ReverseFeedReqRespInfoDtlTrn record : lstOfApplToPushKafka) {
 	        Future<?> future = reversFeedExecutorService.submit(
 	            () -> processRecord(record)
 	        );
-
-	        futures.add(future);
+		futures.add(future);
 	    }
-
 	    for (Future<?> future : futures) {
 	        try {
 	            future.get();
 	        } catch (InterruptedException e) {
 	            Thread.currentThread().interrupt();
 	            log.error("Interrupted while processing reverse feed records", e);
-	            //throw new RuntimeException("Interrupted while processing reverse feed records", e);
 	        } catch (ExecutionException e) {
 	        	log.error("Error processing reverse feed records", e);
-	            //throw new RuntimeException("Error processing reverse feed records", e);
 	        }catch (RuntimeException e) {
 				log.error("Error while producing reverse feed record", e);
-				//throw new RuntimeException(e);
 			}
 	    }
-		
-		
 	}
 	
 	public void processRecord(ReverseFeedReqRespInfoDtlTrn lstOfApplToPushKafkaObj) {
@@ -460,7 +333,6 @@ public class ReversFeedRetriggerServiceImpl implements ReversFeedRetriggerServic
 			log.error("Reverse feed processing failed for reqId :: "+e);
 			throw new IllegalStateException("Reverse feed processing failed for reqId :: "+lstOfApplToPushKafkaObj.getReqId());
 		}
-		
 	}
 	
 	@Transactional
@@ -533,78 +405,63 @@ public class ReversFeedRetriggerServiceImpl implements ReversFeedRetriggerServic
 		} catch (AddressException e) {
 			log.error(RlmsSchedulerConstants.ERROR_CODE_MAIL001+" "+RlmsSchedulerConstants.ERROR_MSG_MAIL001);
 			e.printStackTrace();
-			//throw new BatchSchedulerRunTimeException(RlmsSchedulerConstants.ERROR_CODE_HRMSSPS008,RlmsSchedulerConstants.ERROR_MSSG_HRMSSPS008+" "+ e.getMessage());
 		}
-	
 	}
-
-
-	
 }
+package com.sbi.rlms.scheduler.tasklet;
 
-package com.sbi.rlms.scheduler.service.impl;
+import java.time.LocalTime;
+import java.util.Date;
 
-import java.sql.SQLException;
-import java.util.List;
-
+import org.quartz.Scheduler;
+import org.springframework.batch.core.BatchStatus;
+import org.springframework.batch.core.ExitStatus;
+import org.springframework.batch.core.JobExecution;
+import org.springframework.batch.core.StepContribution;
+import org.springframework.batch.core.StepExecution;
+import org.springframework.batch.core.scope.context.ChunkContext;
+import org.springframework.batch.core.step.tasklet.Tasklet;
+import org.springframework.batch.repeat.RepeatStatus;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
+import org.springframework.beans.factory.annotation.Value;
 
-import com.sbi.rlms.scheduler.data.entity.ReverseFeedReqRespInfoDtlTrn;
-import com.sbi.rlms.scheduler.data.repository.ReverseFeedEdmsFilesStoreProcRespository;
+import com.sbi.rlms.scheduler.service.ReversFeedRetriggerService;
 
 import lombok.extern.slf4j.Slf4j;
 
-@Service
 @Slf4j
-public class CallProcedureServiceImpl {
-
+public class ReversFeedRetriggerBatchTasklet  implements Tasklet {
+	
 	@Autowired
-	private ReverseFeedEdmsFilesStoreProcRespository ReverseFeedEdmsFilesStoreProcRespositoryImpl;
+	private ReversFeedRetriggerService reversFeedRetriggerServiceImpl;
 	
-	@Transactional
-	public List<ReverseFeedReqRespInfoDtlTrn> fetchAndMarkRecords(Integer sizeOfRecord) throws SQLException{
-		List<ReverseFeedReqRespInfoDtlTrn> firstTopRecords = ReverseFeedEdmsFilesStoreProcRespositoryImpl.fetchAndMarkRecordsProc(sizeOfRecord);
-		log.info("Number of failure records."+firstTopRecords.size());
-		return firstTopRecords;
-	}
+	@Value("${revers.feed.retrigger.trigger.start.time}")
+	private String startTime;
 	
-}
+	@Value("${revers.feed.retrigger.trigger.end.time}")
+	private String endTime;
+	
+	@Value("${revers.feed.retrigger.trigger.repeat-interval-mins}")
+	private Long reversFeedRetriggerRepeatInterval;
 
-package com.sbi.rlms.scheduler.data.repository.impl;
-
-import java.sql.SQLException;
-import java.util.ArrayList;
-import java.util.List;
-
-import javax.persistence.EntityManager;
-import javax.persistence.ParameterMode;
-import javax.persistence.PersistenceContext;
-import javax.persistence.StoredProcedureQuery;
-
-import org.springframework.stereotype.Repository;
-
-import com.sbi.rlms.scheduler.constants.RlmsSchedulerConstants;
-import com.sbi.rlms.scheduler.data.entity.ReverseFeedReqRespInfoDtlTrn;
-import com.sbi.rlms.scheduler.data.repository.ReverseFeedEdmsFilesStoreProcRespository;
-
-@Repository
-public class ReverseFeedEdmsFilesStoreProcRespositoryImpl implements ReverseFeedEdmsFilesStoreProcRespository {
-
-	@PersistenceContext
-	private EntityManager entityManager;
+	@Value("${revers.feed.retrigger.trigger.mail.time}")
+	private String mailTime;
 	
 	@Override
-	public List<ReverseFeedReqRespInfoDtlTrn> fetchAndMarkRecordsProc(Integer limit) throws SQLException {
-		List<ReverseFeedReqRespInfoDtlTrn> firstTopRecords = new ArrayList<ReverseFeedReqRespInfoDtlTrn>();
-		StoredProcedureQuery spq = entityManager.createStoredProcedureQuery(RlmsSchedulerConstants.REVERSE_FEED_FAILED_REQS_RETRY_SP,ReverseFeedReqRespInfoDtlTrn.class);
-		spq.registerStoredProcedureParameter(RlmsSchedulerConstants.PI_LIMIT, Integer.class, ParameterMode.IN);
-		spq.registerStoredProcedureParameter(RlmsSchedulerConstants.PO_RESULT, void.class, ParameterMode.REF_CURSOR);
-		spq.setParameter(RlmsSchedulerConstants.PI_LIMIT, limit);
-		spq.execute();
-		firstTopRecords = (List<ReverseFeedReqRespInfoDtlTrn>) spq.getResultList();
-		return firstTopRecords;
+	public RepeatStatus execute(StepContribution contribution, ChunkContext context) throws Exception {
+		LocalTime now = LocalTime.now();
+		log.info("now >>>>>>>> ::"+now);
+		log.error("ReversFeedRetriggerBatchTasklet :: STARTS");
+		log.info("***\t Start of ReversFeedRetriggerBatchTasklet -> execute method \t***");
+		reversFeedRetriggerServiceImpl.reversFeedRetrigger();
+		log.info("***\t End of ReversFeedRetriggerBatchTasklet -> execute method \t***");
+				
+		if(now.getHour()==Integer.parseInt(mailTime.split("~")[0]) && now.getMinute()>=Integer.parseInt(mailTime.split("~")[1])) {
+			log.info("Mail triggering should go here");
+			reversFeedRetriggerServiceImpl.triggerMailOfFailureTxn();
+		}
+		log.error("ReversFeedRetriggerBatchTasklet :: END");
+		return RepeatStatus.FINISHED;
 	}
-
+	
 }
