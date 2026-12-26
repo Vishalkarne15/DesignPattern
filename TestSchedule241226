@@ -465,3 +465,11 @@ public class ReversFeedRetriggerBatchTasklet  implements Tasklet {
 	}
 	
 }
+
+
+we are pulling failure records from DB using SP marking then as processing.
+if issue founds related to kafka pushing at the end of the day sp again marks those processing records as failure and then again fetching them in next day
+
+about thread isInterrupted we can process those processing records from back end as failure again manually
+
+now tell will this code is workable except above mention scenario.
